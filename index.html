@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revision Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+min-height:100vh;
+padding:20px;
+color:white;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+.header{
+text-align:center;
+margin-bottom:30px;
+}
+
+.header h1{
+font-size:2.3rem;
+font-weight:700;
+}
+
+.header p{
+opacity:.7;
+margin-top:5px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,0.1);
+border-radius:20px;
+padding:20px;
+margin-bottom:20px;
+}
+
+.input-group{
+display:flex;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:14px;
+border:none;
+border-radius:12px;
+outline:none;
+font-size:15px;
+background:#0f172a;
+color:white;
+}
+
+button{
+border:none;
+padding:14px 22px;
+border-radius:12px;
+cursor:pointer;
+font-weight:600;
+transition:.3s;
+}
+
+.add-btn{
+background:#6366f1;
+color:white;
+}
+
+.add-btn:hover{
+transform:translateY(-2px);
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.stat{
+background:rgba(255,255,255,.08);
+padding:18px;
+border-radius:18px;
+text-align:center;
+}
+
+.stat h2{
+font-size:28px;
+margin-top:8px;
+}
+
+.section-title{
+font-size:20px;
+font-weight:600;
+margin-bottom:15px;
+}
+
+.topic{
+background:#111827;
+padding:15px;
+border-radius:15px;
+margin-bottom:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.topic-info h4{
+font-size:16px;
+}
+
+.topic-info small{
+opacity:.7;
+}
+
+.checkbox{
+width:24px;
+height:24px;
+cursor:pointer;
+}
+
+.all-topic{
+background:#0f172a;
+padding:15px;
+border-radius:15px;
+margin-bottom:10px;
+display: inline-block;
+margin-inline: 5px;
+}
+
+.badge{
+display:inline-block;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+margin-top:8px;
+margin-right:5px;
+}
+
+.day4{
+background:#f59e0b;
+}
+
+.day7{
+background:#10b981;
+}
+
+.empty{
+text-align:center;
+opacity:.6;
+padding:20px;
+}
+
+.footer{
+text-align:center;
+opacity:.5;
+margin-top:20px;
+font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>📚 Revision Tracker</h1>
+<p>Never forget what you studied.</p>
+</div>
+
+<div class="card">
+    <div class="input-group">
+        <input type="text" id="topicInput" placeholder="Enter topic learned today...">
+        <button class="add-btn" onclick="addTopic()">Add Topic</button>
+        <button class="delete" onclick="resetApp()">Reset App</button>
+    </div>
+</div>
+
+<div class="stats">
+<div class="stat">
+<div>Total Topics</div>
+<h2 id="totalTopics">0</h2>
+</div>
+
+<div class="stat">
+<div>Today's Revisions</div>
+<h2 id="todayCount">0</h2>
+</div>
+
+<div class="stat">
+<div>Completed</div>
+<h2 id="completedCount">0</h2>
+</div>
+</div>
+
+<div class="card">
+<div class="section-title">🔥 Today's Revision</div>
+<div id="todayRevision"></div>
+</div>
+
+<div class="card">
+<div class="section-title">📖 All Topics</div>
+<div id="allTopics"></div>
+</div>
+
+<div class="footer">
+Revision Rule: Learn ➜ Day 4 ➜ Day 7
+</div>
+
+</div>
+
+<script>
+
+let topics = JSON.parse(localStorage.getItem("topics")) || [];
+
+function formatDate(date){
+return date.toISOString().split('T')[0];
+}
+
+function addTopic(){
+
+const input = document.getElementById("topicInput");
+const topicName = input.value.trim();
+
+if(!topicName){
+alert("Enter a topic");
+return;
+}
+
+const today = new Date();
+
+const day4 = new Date(today);
+day4.setDate(day4.getDate()+4);
+
+const day7 = new Date(today);
+day7.setDate(day7.getDate()+7);
+
+topics.push({
+id:Date.now(),
+name:topicName,
+learned:formatDate(today),
+day4:formatDate(day4),
+day7:formatDate(day7),
+done4:false,
+done7:false
+});
+
+localStorage.setItem("topics",JSON.stringify(topics));
+
+input.value="";
+render();
+}
+
+function toggleRevision(id,type){
+
+const topic = topics.find(t=>t.id===id);
+
+if(type==="4"){
+topic.done4=!topic.done4;
+}
+
+if(type==="7"){
+topic.done7=!topic.done7;
+}
+
+localStorage.setItem("topics",JSON.stringify(topics));
+render();
+}
+
+function render(){
+
+const todayDiv=document.getElementById("todayRevision");
+const allDiv=document.getElementById("allTopics");
+
+todayDiv.innerHTML="";
+allDiv.innerHTML="";
+
+const today=formatDate(new Date());
+
+let todayRevisionCount=0;
+let completed=0;
+
+topics.forEach(topic=>{
+
+if(topic.done4) completed++;
+if(topic.done7) completed++;
+
+if(topic.day4===today){
+
+todayRevisionCount++;
+
+todayDiv.innerHTML+=`
+<div class="topic">
+<div class="topic-info">
+<h4>${topic.name}</h4>
+<small>Day 4 Revision</small>
+</div>
+<input class="checkbox"
+type="checkbox"
+${topic.done4?'checked':''}
+onclick="toggleRevision(${topic.id},'4')">
+</div>
+`;
+}
+
+if(topic.day7===today){
+
+todayRevisionCount++;
+
+todayDiv.innerHTML+=`
+<div class="topic">
+<div class="topic-info">
+<h4>${topic.name}</h4>
+<small>Day 7 Revision</small>
+</div>
+<input class="checkbox"
+type="checkbox"
+${topic.done7?'checked':''}
+onclick="toggleRevision(${topic.id},'7')">
+</div>
+`;
+}
+
+allDiv.innerHTML+=`
+<div class="all-topic">
+<strong>${topic.name}</strong>
+</div>
+`;
+});
+
+if(todayRevisionCount===0){
+todayDiv.innerHTML='<div class="empty">🎉 No revisions due today</div>';
+}
+
+if(topics.length===0){
+allDiv.innerHTML='<div class="empty">No topics added yet</div>';
+}
+
+document.getElementById("totalTopics").innerText=topics.length;
+document.getElementById("todayCount").innerText=todayRevisionCount;
+document.getElementById("completedCount").innerText=completed;
+}
+
+function resetApp(){
+
+    if(!confirm("This will delete ALL topics. Continue?")){
+        return;
+    }
+
+    localStorage.removeItem("topics");
+
+    topics = [];
+
+    render();
+
+    alert("App has been reset.");
+}
+render();
+
+</script>
+
+</body>
+</html>
